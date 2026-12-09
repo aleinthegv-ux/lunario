@@ -75,6 +75,9 @@ export interface Strings {
   dayNote: string;
   dayNotePlaceholder: string;
   markDay: string;
+  dayPhoto: string;
+  uploadDayPhoto: string;
+  removeDayPhoto: string;
   accentTone: string;
   publicHoliday: string;
   paperTint: string;
@@ -165,6 +168,9 @@ export const STRINGS: Record<Lang, Strings> = {
     dayNote: 'Ricorrenza o nota',
     dayNotePlaceholder: 'Es. Apertura studio',
     markDay: 'Evidenzia questo giorno',
+    dayPhoto: 'Foto di sfondo',
+    uploadDayPhoto: 'Carica foto',
+    removeDayPhoto: 'Rimuovi foto',
     accentTone: 'Tono d’accento',
     publicHoliday: 'Festività',
     paperTint: 'Tinta della carta',
@@ -254,6 +260,9 @@ export const STRINGS: Record<Lang, Strings> = {
     dayNote: 'Anniversary or note',
     dayNotePlaceholder: 'e.g. Studio opening',
     markDay: 'Mark this day',
+    dayPhoto: 'Background photo',
+    uploadDayPhoto: 'Upload photo',
+    removeDayPhoto: 'Remove photo',
     accentTone: 'Accent tone',
     publicHoliday: 'Holiday',
     paperTint: 'Paper tint',
@@ -343,6 +352,9 @@ export const STRINGS: Record<Lang, Strings> = {
     dayNote: 'Note ou anniversaire',
     dayNotePlaceholder: 'ex. Vernissage studio',
     markDay: 'Marquer ce jour',
+    dayPhoto: 'Photo de fond',
+    uploadDayPhoto: 'Importer une photo',
+    removeDayPhoto: 'Retirer la photo',
     accentTone: "Couleur d'accent",
     publicHoliday: 'Jour férié',
     paperTint: 'Teinte du papier',
@@ -432,6 +444,9 @@ export const STRINGS: Record<Lang, Strings> = {
     dayNote: 'Nota o aniversario',
     dayNotePlaceholder: 'ej. Inauguración estudio',
     markDay: 'Destacar este día',
+    dayPhoto: 'Foto de fondo',
+    uploadDayPhoto: 'Subir foto',
+    removeDayPhoto: 'Quitar foto',
     accentTone: 'Tono de acento',
     publicHoliday: 'Festivo',
     paperTint: 'Tinte del papel',

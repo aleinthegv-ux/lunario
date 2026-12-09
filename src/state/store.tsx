@@ -81,6 +81,7 @@ export interface AtelierState {
   photos: PhotoItem[];
   pages: Record<number, MonthPage>;
   highlights: Record<string, { label: string }>;
+  dayPhotos: Record<string, string>;
   selection: Selection;
   inspect: boolean;
   turn: TurnState | null;
@@ -134,6 +135,7 @@ interface PersistedSlice {
   uploadedPhotos: Array<{ id: string; w: number; h: number }>;
   pages: Record<number, MonthPage>;
   highlights: Record<string, { label: string }>;
+  dayPhotos: Record<string, string>;
 }
 
 function readPersisted(): Partial<PersistedSlice> | null {
@@ -216,6 +218,18 @@ function readQueryOverrides(): Partial<AtelierState> {
     }
   }
 
+  const dp = sp.get('dayphoto');
+  if (dp) {
+    const colon = dp.indexOf(':');
+    if (colon > 0) {
+      const k = dp.slice(0, colon);
+      const pid = dp.slice(colon + 1);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(k) && pid) {
+        out.dayPhotos = { [k]: pid };
+      }
+    }
+  }
+
   return out;
 }
 
@@ -243,6 +257,7 @@ function getInitialState(): AtelierState {
     photos: BUILTIN_PHOTOS,
     pages: saved?.pages ?? createDefaultPages(),
     highlights: saved?.highlights ?? {},
+    dayPhotos: saved?.dayPhotos ?? {},
     selection: null,
     inspect: false,
     turn: null,
@@ -281,7 +296,8 @@ export type AtelierAction =
   | { type: 'SET_PAGE_CROP'; month: number; crop: CropState }
   | { type: 'SET_PAGE_FILTER'; month: number; filter: FilterId }
   | { type: 'SET_HIGHLIGHT'; key: string; label: string }
-  | { type: 'REMOVE_HIGHLIGHT'; key: string };
+  | { type: 'REMOVE_HIGHLIGHT'; key: string }
+  | { type: 'SET_DAY_PHOTO'; key: string; photoId: string | null };
 
 function reducer(state: AtelierState, action: AtelierAction): AtelierState {
   switch (action.type) {
@@ -398,7 +414,13 @@ function reducer(state: AtelierState, action: AtelierAction): AtelierState {
           nextPages[m] = { ...nextPages[m], photoId: null, crop: { ...DEFAULT_CROP } };
         }
       }
-      return { ...state, photos, pages: nextPages };
+      const nextDayPhotos = { ...state.dayPhotos };
+      for (const [k, pid] of Object.entries(nextDayPhotos)) {
+        if (pid === action.id) {
+          delete nextDayPhotos[k];
+        }
+      }
+      return { ...state, photos, pages: nextPages, dayPhotos: nextDayPhotos };
     }
     case 'ASSIGN_PAGE_PHOTO': {
       const prev = state.pages[action.month] ?? {
@@ -459,15 +481,31 @@ function reducer(state: AtelierState, action: AtelierAction): AtelierState {
       delete next[action.key];
       return { ...state, highlights: next };
     }
+    case 'SET_DAY_PHOTO': {
+      if (action.photoId === null) {
+        const next = { ...state.dayPhotos };
+        delete next[action.key];
+        return { ...state, dayPhotos: next };
+      }
+      return {
+        ...state,
+        dayPhotos: {
+          ...state.dayPhotos,
+          [action.key]: action.photoId,
+        },
+      };
+    }
     default:
       return state;
   }
 }
 
+export type UploadAssignTarget = boolean | { dayKey: string };
+
 interface StoreContextValue {
   state: AtelierState;
   dispatch: React.Dispatch<AtelierAction>;
-  uploadFiles: (files: FileList | File[], assignToCurrentMonth?: boolean) => Promise<void>;
+  uploadFiles: (files: FileList | File[], assignTarget?: UploadAssignTarget) => Promise<void>;
   deleteUploadedPhoto: (id: string) => Promise<void>;
 }
 
@@ -597,6 +635,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           .map((p) => ({ id: p.id, w: p.w, h: p.h })),
         pages: state.pages,
         highlights: state.highlights,
+        dayPhotos: state.dayPhotos,
       };
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(slice));
@@ -630,9 +669,13 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     state.photos,
     state.pages,
     state.highlights,
+    state.dayPhotos,
   ]);
 
-  const uploadFiles = async (files: FileList | File[], assignToCurrentMonth = false) => {
+  const uploadFiles = async (
+    files: FileList | File[],
+    assignTarget: UploadAssignTarget = false
+  ) => {
     const arr = Array.from(files).filter((f) => f.type.startsWith('image/'));
     if (arr.length === 0) return;
 
@@ -652,8 +695,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
     if (added.length > 0) {
       dispatch({ type: 'ADD_PHOTOS', photos: added });
-      if (assignToCurrentMonth) {
+      if (assignTarget === true) {
         dispatch({ type: 'ASSIGN_PAGE_PHOTO', month: state.month, photoId: added[0].id });
+      } else if (typeof assignTarget === 'object' && assignTarget !== null && 'dayKey' in assignTarget) {
+        dispatch({ type: 'SET_DAY_PHOTO', key: assignTarget.dayKey, photoId: added[0].id });
       }
     }
   };

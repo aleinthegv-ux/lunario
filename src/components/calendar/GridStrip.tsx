@@ -9,6 +9,7 @@ import {
   pad2,
 } from '../../lib/calendar';
 import { useStore } from '../../state/store';
+import { useDayPhotoDrop } from './useDayPhotoDrop';
 
 interface GridProps {
   year: number;
@@ -19,6 +20,7 @@ interface GridProps {
 export function GridStrip({ year, month, interactive }: GridProps) {
   const { state, dispatch } = useStore();
   const { locale, country } = useT();
+  const { photoMap, dragOverKey, bindDayDrop } = useDayPhotoDrop(interactive);
 
   const totalDays = daysInMonth(year, month);
   const holidayMap = state.showHolidays ? holidays(country, year) : new Map<string, string>();
@@ -46,6 +48,8 @@ export function GridStrip({ year, month, interactive }: GridProps) {
       {days.map((item) => {
         const holidayName = holidayMap.get(item.key);
         const highlight = state.highlights[item.key];
+        const dayPhotoId = state.dayPhotos[item.key];
+        const dayPhoto = dayPhotoId ? photoMap.get(dayPhotoId) : undefined;
         const isSunday = item.dow === 0;
         const isHoliday = Boolean(holidayName);
         const isMarked = highlight !== undefined;
@@ -69,6 +73,8 @@ export function GridStrip({ year, month, interactive }: GridProps) {
               isHoliday ? 'is-holiday' : '',
               isMarked ? 'is-marked' : '',
               isSelected ? 'is-selected' : '',
+              dayPhoto ? 'has-photo' : '',
+              dragOverKey === item.key ? 'is-drop-target' : '',
             ]
               .filter(Boolean)
               .join(' ')}
@@ -77,7 +83,13 @@ export function GridStrip({ year, month, interactive }: GridProps) {
               e.stopPropagation();
               dispatch({ type: 'SET_SELECTION', selection: { kind: 'day', key: item.key } });
             }}
+            {...bindDayDrop(item.key)}
           >
+            {dayPhoto && (
+              <span className="day-bg-photo" aria-hidden="true">
+                <img src={dayPhoto.src} alt="" />
+              </span>
+            )}
             <span className="gs-wd">{item.wd}</span>
             <span className="gs-num tabular">{pad2(item.d)}</span>
             {isMarked && <span className="gs-dot" aria-hidden="true" />}

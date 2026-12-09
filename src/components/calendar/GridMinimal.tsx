@@ -7,6 +7,7 @@ import {
   weekdayNames,
 } from '../../lib/calendar';
 import { useStore } from '../../state/store';
+import { useDayPhotoDrop } from './useDayPhotoDrop';
 
 interface GridProps {
   year: number;
@@ -17,6 +18,7 @@ interface GridProps {
 export function GridMinimal({ year, month, interactive }: GridProps) {
   const { state, dispatch } = useStore();
   const { locale, country } = useT();
+  const { photoMap, dragOverKey, bindDayDrop } = useDayPhotoDrop(interactive);
 
   const { weeks } = buildMonth(year, month, state.weekStart);
   const wdays = weekdayNames(locale, state.weekStart, 'narrow');
@@ -48,6 +50,8 @@ export function GridMinimal({ year, month, interactive }: GridProps) {
 
           const holidayName = holidayMap.get(cell.key);
           const highlight = state.highlights[cell.key];
+          const dayPhotoId = state.dayPhotos[cell.key];
+          const dayPhoto = dayPhotoId ? photoMap.get(dayPhotoId) : undefined;
           const isSunday = cell.dow === 0;
           const isAccent = isSunday || Boolean(holidayName);
           const isMarked = highlight !== undefined;
@@ -70,6 +74,8 @@ export function GridMinimal({ year, month, interactive }: GridProps) {
                 isAccent ? 'is-accent' : '',
                 isMarked ? 'is-marked' : '',
                 isSelected ? 'is-selected' : '',
+                dayPhoto ? 'has-photo' : '',
+                dragOverKey === cell.key ? 'is-drop-target' : '',
               ]
                 .filter(Boolean)
                 .join(' ')}
@@ -78,7 +84,13 @@ export function GridMinimal({ year, month, interactive }: GridProps) {
                 e.stopPropagation();
                 dispatch({ type: 'SET_SELECTION', selection: { kind: 'day', key: cell.key } });
               }}
+              {...bindDayDrop(cell.key)}
             >
+              {dayPhoto && (
+                <span className="day-bg-photo" aria-hidden="true">
+                  <img src={dayPhoto.src} alt="" />
+                </span>
+              )}
               <span className="gm-num tabular">{cell.d}</span>
               {isMarked && <span className="gm-dot" aria-hidden="true" />}
             </button>

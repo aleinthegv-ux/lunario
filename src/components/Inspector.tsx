@@ -20,6 +20,7 @@ export function Inspector() {
   const { locale, country, t } = useT();
   const reduced = useReducedMotion();
   const replaceInputRef = useRef<HTMLInputElement>(null);
+  const dayFileInputRef = useRef<HTMLInputElement>(null);
   const [isMobile, setIsMobile] = useState(() =>
     typeof window !== 'undefined' ? window.matchMedia('(max-width: 760px)').matches : false
   );
@@ -156,6 +157,7 @@ export function Inspector() {
     const isMarked = existing !== undefined;
     const holidayMap = state.showHolidays ? holidays(country, yy) : new Map<string, string>();
     const holidayName = holidayMap.get(key);
+    const activeDayPhotoId = state.dayPhotos[key] ?? null;
 
     return (
       <div className="inspector-body">
@@ -196,6 +198,58 @@ export function Inspector() {
               dispatch({ type: 'SET_HIGHLIGHT', key, label: val });
             }}
           />
+        </div>
+
+        <div className="ctrl-group">
+          <span className="ctrl-label">{t('dayPhoto')}</span>
+          <input
+            ref={dayFileInputRef}
+            type="file"
+            accept="image/*"
+            className="sr-only"
+            onChange={async (e) => {
+              if (e.target.files && e.target.files.length > 0) {
+                await uploadFiles([e.target.files[0]], { dayKey: key });
+                e.target.value = '';
+              }
+            }}
+          />
+          <div className="day-photo-picker">
+            {state.photos.map((p, idx) => {
+              const active = activeDayPhotoId === p.id;
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  aria-label={`${t('photoAlt')} ${idx + 1}`}
+                  aria-pressed={active}
+                  className={`day-photo-thumb ${active ? 'is-active' : ''}`}
+                  onClick={() =>
+                    dispatch({
+                      type: 'SET_DAY_PHOTO',
+                      key,
+                      photoId: active ? null : p.id,
+                    })
+                  }
+                >
+                  <img src={p.src} alt="" loading="lazy" />
+                </button>
+              );
+            })}
+          </div>
+          <div className="inspector-actions">
+            <Button onClick={() => dayFileInputRef.current?.click()}>
+              {t('uploadDayPhoto')}
+            </Button>
+            {activeDayPhotoId && (
+              <Button
+                variant="danger"
+                onClick={() => dispatch({ type: 'SET_DAY_PHOTO', key, photoId: null })}
+              >
+                {t('removeDayPhoto')}
+              </Button>
+            )}
+          </div>
         </div>
 
         <div className="ctrl-group">
