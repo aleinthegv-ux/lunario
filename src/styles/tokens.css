@@ -1,0 +1,117 @@
+:root {
+  /* Drafting Table & Chrome */
+  --desk: #CBBFA9;
+  --desk-shade: #B9AC94;
+  --chrome: #F1ECE3;
+  --chrome-raised: #F7F3EC;
+
+  /* Ink & Hairlines */
+  --ink: #2B2621;
+  --ink-soft: #5C534A;
+  --ink-faint: #857A6E;
+  --hair: rgba(43, 38, 33, 0.12);
+  --hair-strong: rgba(43, 38, 33, 0.22);
+
+  /* Earth & Accents */
+  --camel: #A8865B;
+  --camel-deep: #8A6A43;
+  --mustard: #C8A24A;
+  --mustard-deep: #9A7A2A;
+  --mustard-wash: #E9D9A8;
+  --sage: #7E8466;
+  --sienna: #9C5B3F;
+
+  /* Active Paper & Accent Defaults */
+  --paper: #F5F0E6;
+  --accent: var(--camel-deep);
+
+  /* Typography */
+  --font-ui: 'Hanken Grotesk Variable', 'Hanken Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: 'Bodoni Moda Variable', 'Bodoni Moda', Georgia, serif;
+  --font-text: 'Hanken Grotesk Variable', 'Hanken Grotesk', sans-serif;
+  --font-num: 'Archivo Narrow Variable', 'Archivo Narrow', 'Archivo Variable', sans-serif;
+  --font-mono: 'Fragment Mono', ui-monospace, monospace;
+
+  /* Spacing (4px base) */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+  --s-9: 96px;
+
+  /* Radii */
+  --r-0: 0px;
+  --r-1: 2px;
+  --r-pill: 999px;
+
+  /* Multi-layered Paper & Studio Shadows */
+  --shadow-paper:
+    0 0 0 0.5px rgba(70, 52, 30, 0.10),
+    0 1px 1px rgba(70, 52, 30, 0.10),
+    1px 3px 6px rgba(70, 52, 30, 0.08),
+    4px 12px 24px -6px rgba(70, 52, 30, 0.14),
+    10px 32px 56px -16px rgba(70, 52, 30, 0.22),
+    18px 60px 90px -30px rgba(70, 52, 30, 0.20);
+
+  --shadow-paper-lift:
+    0 0 0 0.5px rgba(70, 52, 30, 0.14),
+    0 2px 2px rgba(70, 52, 30, 0.14),
+    2px 5px 10px rgba(70, 52, 30, 0.12),
+    6px 19px 38px -10px rgba(70, 52, 30, 0.18),
+    16px 51px 90px -26px rgba(70, 52, 30, 0.26),
+    29px 96px 144px -48px rgba(70, 52, 30, 0.24);
+
+  --shadow-print:
+    0 1px 2px rgba(70, 52, 30, 0.18),
+    0 4px 10px -4px rgba(70, 52, 30, 0.20);
+
+  --shadow-print-lift:
+    0 3px 6px rgba(70, 52, 30, 0.22),
+    0 10px 20px -6px rgba(70, 52, 30, 0.26);
+
+  --shadow-float:
+    0 1px 2px rgba(70, 52, 30, 0.10),
+    0 12px 32px -12px rgba(70, 52, 30, 0.28);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  --d-press: 120ms;
+  --d-fast: 160ms;
+  --d-ui: 220ms;
+  --d-sheet: 360ms;
+  --d-inspect: 520ms;
+  --d-inspect-exit: 300ms;
+  --d-turn: 620ms;
+
+  /* Textures */
+  --grain-url: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.17 0 0 0 0 0.15 0 0 0 0 0.13 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+
+/* Curated Typographic Pairings */
+[data-pairing='milano'] {
+  --font-display: 'Bodoni Moda Variable', 'Bodoni Moda', Georgia, serif;
+  --font-text: 'Hanken Grotesk Variable', 'Hanken Grotesk', sans-serif;
+  --font-num: 'Archivo Narrow Variable', 'Archivo Narrow', 'Archivo Variable', sans-serif;
+  --font-mono: 'Fragment Mono', ui-monospace, monospace;
+}
+
+[data-pairing='zurigo'] {
+  --font-display: 'Archivo Variable', 'Archivo', sans-serif;
+  --font-text: 'Archivo Variable', 'Archivo', sans-serif;
+  --font-num: 'Archivo Variable', 'Archivo', sans-serif;
+  --font-mono: 'Fragment Mono', ui-monospace, monospace;
+}
+
+[data-pairing='parigi'] {
+  --font-display: 'Gloock', Georgia, serif;
+  --font-text: 'Hanken Grotesk Variable', 'Hanken Grotesk', sans-serif;
+  --font-num: 'Fragment Mono', ui-monospace, monospace;
+  --font-mono: 'Fragment Mono', ui-monospace, monospace;
+}
